@@ -61,6 +61,50 @@ export function getSeatPosition(
     }
 }
 
+export interface HallModel {
+    width: number
+    depth: number
+    ceilingHeight: number
+    /** Floor height of the last (highest) row. */
+    backFloorY: number
+    /** Position of every seat, keyed by seat id. */
+    seatPositions: Map<string, SeatPosition>
+    /** One entry per row, front to back: where its riser (step) is. */
+    rows: { label: string; z: number; floorY: number }[]
+}
+
+/** Everything the 3D scene needs, calculated once per theatre. */
+export function buildHallModel(
+    layout: SeatLayout,
+    geometry: HallGeometry,
+    screenWidthM: number
+): HallModel {
+    const columnCentres = getColumnCentres(layout, geometry)
+    const seatPositions = new Map<string, SeatPosition>()
+    layout.rows.forEach((row) =>
+        row.seats.forEach((seat) =>
+            seatPositions.set(
+                seat.id,
+                getSeatPosition(seat, layout, geometry, columnCentres)
+            )
+        )
+    )
+
+    const rows = layout.rows.map((row, index) => ({
+        label: row.label,
+        z: geometry.firstRowDistanceM + index * geometry.rowSpacingM,
+        floorY: index * geometry.rowRiseM,
+    }))
+
+    const size = getHallSize(layout, geometry, screenWidthM)
+    return {
+        ...size,
+        ceilingHeight: Math.max(geometry.ceilingHeightM, size.backFloorY + 3),
+        seatPositions,
+        rows,
+    }
+}
+
 /** Overall size of the hall, used to build the 3D room around the seats. */
 export function getHallSize(
     layout: SeatLayout,

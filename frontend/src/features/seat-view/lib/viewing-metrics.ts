@@ -1,4 +1,4 @@
-import { getScreenFormat } from '@/features/seat-view/screen-formats'
+import { getScreenFormat } from '@/features/screen/screen-formats'
 import type { SeatPosition } from '@/features/seat-view/lib/hall-geometry'
 import type { Screen } from '@/types/theatre'
 

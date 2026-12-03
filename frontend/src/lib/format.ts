@@ -78,12 +78,23 @@ export function toIsoFromLocal(dateKey: string, time: string): string {
     return new Date(`${dateKey}T${time}:00${SITE.timeZoneOffset}`).toISOString()
 }
 
-/** "Today", "Tomorrow" or "Fri, 5 Dec" for a date key. */
-export function formatDateKeyLabel(dateKey: string, todayKey: string): string {
-    if (dateKey === todayKey) return 'Today'
-    const tomorrowKey = addDaysToDateKey(todayKey, 1)
-    if (dateKey === tomorrowKey) return 'Tomorrow'
-    return formatDay(`${dateKey}T12:00:00${SITE.timeZoneOffset}`)
+const weekdayFormatter = new Intl.DateTimeFormat(SITE.locale, {
+    timeZone: SITE.timeZone,
+    weekday: 'short',
+})
+const monthFormatter = new Intl.DateTimeFormat(SITE.locale, {
+    timeZone: SITE.timeZone,
+    month: 'short',
+})
+
+/** Parts for a date picker tile: { weekday: "Today" | "Fri", day: 5, month: "Dec" } */
+export function describeDateKey(dateKey: string, todayKey: string) {
+    const noon = new Date(`${dateKey}T12:00:00${SITE.timeZoneOffset}`)
+    return {
+        weekday: dateKey === todayKey ? 'Today' : weekdayFormatter.format(noon),
+        day: Number(dateKey.slice(8, 10)),
+        month: monthFormatter.format(noon),
+    }
 }
 
 /** "2026-12-05" + 2 -> "2026-12-07" */

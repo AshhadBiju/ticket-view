@@ -1,6 +1,6 @@
 /**
  * Every screen format we support. Each one is described (label, look, 3D traits)
- * in `features/seat-view/screen-formats.ts`.
+ * in `features/screen/screen-formats.ts`.
  */
 export type ScreenFormat =
     'FLAT' | 'SCOPE' | 'IMAX' | 'EPIQ' | 'DOLBY_CINEMA' | 'SCREENX' | 'LED' | 'FOUR_DX'
