@@ -38,10 +38,18 @@ export const BEST_VIEW_SCORE = 80
 
 /** Points lost per degree away from the ideal. Tune these to change the scoring. */
 const PENALTY = {
-    /** Screen fills MORE than ideal: you have to move your eyes and head a lot. */
+    /**
+     * Viewing angles within this range around the ideal cost nothing: people are
+     * comfortable a little closer or further than the "perfect" spot.
+     */
+    comfortableBelowIdealDeg: 6,
+    comfortableAboveIdealDeg: 12,
+    /** Screen fills MORE than comfortable: you have to move your eyes and head a lot. */
     tooCloseDegree: 1.1,
-    /** Screen fills LESS than ideal: it feels small and less immersive. */
+    /** Screen fills LESS than comfortable: it feels small and less immersive. */
     tooFarDegree: 1.4,
+    /** Sitting slightly off-centre is fine; the penalty starts after this angle. */
+    comfortableOffCentreDeg: 3,
     offCentreDegree: 1.3,
     /** Looking up a little is natural; strain starts after this many degrees. */
     comfortableLookUpDeg: 12,
@@ -71,9 +79,13 @@ export function getViewingMetrics(
     const angleDifference = viewingAngleDeg - idealAngle
     const anglePenalty =
         angleDifference > 0
-            ? angleDifference * PENALTY.tooCloseDegree
-            : -angleDifference * PENALTY.tooFarDegree
-    const offCentrePenalty = offCentreDeg * PENALTY.offCentreDegree
+            ? Math.max(0, angleDifference - PENALTY.comfortableAboveIdealDeg) *
+              PENALTY.tooCloseDegree
+            : Math.max(0, -angleDifference - PENALTY.comfortableBelowIdealDeg) *
+              PENALTY.tooFarDegree
+    const offCentrePenalty =
+        Math.max(0, offCentreDeg - PENALTY.comfortableOffCentreDeg) *
+        PENALTY.offCentreDegree
     const lookUpPenalty =
         Math.max(0, lookUpDeg - PENALTY.comfortableLookUpDeg) * PENALTY.lookUpDegree
 

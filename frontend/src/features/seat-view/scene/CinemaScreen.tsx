@@ -79,10 +79,13 @@ export function CinemaScreen({ screen, hall, movieTitle }: CinemaScreenProps) {
                 />
             </mesh>
 
-            {/* Light spilling from the screen onto the audience */}
+            {/* Soft light spilling from the screen onto the audience. Bigger screens
+                light the room more, capped so front rows are not washed out. */}
             <pointLight
                 position={[0, centreY, Math.max(3, screen.widthM * 0.4)]}
-                intensity={screen.widthM * screen.heightM * 1.6 * brightness}
+                intensity={
+                    Math.min(60, screen.widthM * screen.heightM * 0.5) * brightness
+                }
                 distance={hall.depth * 2}
                 decay={1.4}
                 color="#cfd6ff"

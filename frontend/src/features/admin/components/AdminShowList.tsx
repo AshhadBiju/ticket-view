@@ -6,9 +6,12 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAdminShows } from '@/features/admin/api'
-import { formatDay, formatTime } from '@/lib/format'
+import { DateStrip } from '@/features/shows/components/DateStrip'
+import { getShowDates } from '@/features/shows/group-shows'
+import { formatDay, formatTime, toDateKey } from '@/lib/format'
 import type { ShowWithTheatre } from '@/types/show'
 import Link from 'next/link'
+import { useState } from 'react'
 
 interface AdminShowListProps {
     theatreId: string
@@ -19,6 +22,7 @@ interface AdminShowListProps {
 
 export function AdminShowList({ theatreId, now, highlightId }: AdminShowListProps) {
     const showsQuery = useAdminShows(theatreId)
+    const [pickedDate, setPickedDate] = useState<string | null>(null)
 
     if (showsQuery.isPending) {
         return (
@@ -44,17 +48,34 @@ export function AdminShowList({ theatreId, now, highlightId }: AdminShowListProp
         )
     }
 
+    const shows = showsQuery.data
+    const dates = getShowDates(shows)
+    // Jump to the day of a newly created show, otherwise the picked or first day.
+    const highlighted = shows.find((show) => show.id === highlightId)
+    const selectedDate =
+        (pickedDate && dates.includes(pickedDate) ? pickedDate : null) ??
+        (highlighted ? toDateKey(highlighted.startsAt) : dates[0])
+    const visibleShows = shows.filter((show) => toDateKey(show.startsAt) === selectedDate)
+
     return (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-            {showsQuery.data.map((show) => (
-                <AdminShowRow
-                    key={show.id}
-                    show={show}
-                    now={now}
-                    isHighlighted={show.id === highlightId}
-                />
-            ))}
-        </ul>
+        <div className="flex flex-col gap-4">
+            <DateStrip
+                dateKeys={dates}
+                selected={selectedDate}
+                todayKey={toDateKey(new Date(now))}
+                onSelect={setPickedDate}
+            />
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+                {visibleShows.map((show) => (
+                    <AdminShowRow
+                        key={show.id}
+                        show={show}
+                        now={now}
+                        isHighlighted={show.id === highlightId}
+                    />
+                ))}
+            </ul>
+        </div>
     )
 }
 

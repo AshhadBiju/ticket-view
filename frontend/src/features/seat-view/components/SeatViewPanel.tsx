@@ -146,7 +146,7 @@ export function SeatViewPanel({
                         <p className="text-xl font-semibold text-content">
                             {previewSeat.label}
                         </p>
-                        <p className="text-xs text-content-muted">
+                        <p className="text-xs whitespace-nowrap text-content-muted">
                             {tier.name} · {formatCurrency(tier.price)}
                         </p>
                     </div>

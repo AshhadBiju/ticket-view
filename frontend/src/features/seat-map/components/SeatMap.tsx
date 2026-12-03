@@ -5,6 +5,7 @@ import { getScreenFormat } from '@/features/screen/screen-formats'
 import { formatCurrency } from '@/lib/format'
 import type { SeatStatus } from '@/types/show'
 import type { Seat, SeatRow, Theatre } from '@/types/theatre'
+import { useEffect, useRef } from 'react'
 
 interface SeatMapProps {
     theatre: Theatre
@@ -52,64 +53,75 @@ export function SeatMap({
     const isFirstRowOfTier = (row: SeatRow, index: number) =>
         index === 0 || rowsBackToFront[index - 1].tierId !== row.tierId
 
+    // On narrow screens the map scrolls sideways; start in the middle (the best seats).
+    const scrollRef = useRef<HTMLDivElement>(null)
+    useEffect(() => {
+        const element = scrollRef.current
+        if (element) element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2
+    }, [layout.columns])
+
     return (
-        <div className="@container overflow-x-auto pb-2">
-            <div
-                className="mx-auto grid w-max gap-y-1.5"
-                style={{
-                    columnGap: GAP_PX,
-                    gridTemplateColumns: `${ROW_LABEL_WIDTH} repeat(${layout.columns}, ${seatSize(layout.columns)}) ${ROW_LABEL_WIDTH}`,
-                }}
-            >
-                {rowsBackToFront.map((row, index) => {
-                    const tier = tierById.get(row.tierId)!
-                    const seatsByColumn = new Map(
-                        row.seats.map((seat) => [seat.column, seat])
-                    )
+        <div ref={scrollRef} className="@container overflow-x-auto pb-2">
+            <div className="mx-auto w-max">
+                <div
+                    className="grid gap-y-1.5"
+                    style={{
+                        columnGap: GAP_PX,
+                        gridTemplateColumns: `${ROW_LABEL_WIDTH} repeat(${layout.columns}, ${seatSize(layout.columns)}) ${ROW_LABEL_WIDTH}`,
+                    }}
+                >
+                    {rowsBackToFront.map((row, index) => {
+                        const tier = tierById.get(row.tierId)!
+                        const seatsByColumn = new Map(
+                            row.seats.map((seat) => [seat.column, seat])
+                        )
 
-                    return (
-                        <div key={row.label} className="contents">
-                            {isFirstRowOfTier(row, index) && (
-                                <div className="col-span-full mt-4 mb-1 flex items-center gap-3 text-xs font-medium text-content-muted first:mt-0">
-                                    <span className="tracking-wide uppercase">
-                                        {tier.name}
-                                    </span>
-                                    <span className="text-content">
-                                        {formatCurrency(tier.price)}
-                                    </span>
-                                    <span className="h-px flex-1 bg-border" />
-                                </div>
-                            )}
+                        return (
+                            <div key={row.label} className="contents">
+                                {isFirstRowOfTier(row, index) && (
+                                    <div className="col-span-full mt-4 mb-1 flex items-center gap-3 text-xs font-medium text-content-muted first:mt-0">
+                                        <span className="tracking-wide uppercase">
+                                            {tier.name}
+                                        </span>
+                                        <span className="text-content">
+                                            {formatCurrency(tier.price)}
+                                        </span>
+                                        <span className="h-px flex-1 bg-border" />
+                                    </div>
+                                )}
 
-                            <RowLabel label={row.label} />
-                            {Array.from({ length: layout.columns }, (_, column) => {
-                                const seat = seatsByColumn.get(column)
-                                if (!seat) return <div key={column} aria-hidden />
+                                <RowLabel label={row.label} />
+                                {Array.from({ length: layout.columns }, (_, column) => {
+                                    const seat = seatsByColumn.get(column)
+                                    if (!seat) return <div key={column} aria-hidden />
 
-                                return (
-                                    <SeatButton
-                                        key={seat.id}
-                                        seat={seat}
-                                        status={seatStatus[seat.id] ?? 'BOOKED'}
-                                        tierName={tier.name}
-                                        price={tier.price}
-                                        isSelected={selectedIds.has(seat.id)}
-                                        isPreviewed={previewSeatId === seat.id}
-                                        isBestZone={bestZoneIds?.has(seat.id) ?? false}
-                                        isConflict={conflictIds.has(seat.id)}
-                                        isDisabled={isDisabled}
-                                        onToggle={onToggleSeat}
-                                        onPreview={onPreviewSeat}
-                                    />
-                                )
-                            })}
-                            <RowLabel label={row.label} />
-                        </div>
-                    )
-                })}
+                                    return (
+                                        <SeatButton
+                                            key={seat.id}
+                                            seat={seat}
+                                            status={seatStatus[seat.id] ?? 'BOOKED'}
+                                            tierName={tier.name}
+                                            price={tier.price}
+                                            isSelected={selectedIds.has(seat.id)}
+                                            isPreviewed={previewSeatId === seat.id}
+                                            isBestZone={
+                                                bestZoneIds?.has(seat.id) ?? false
+                                            }
+                                            isConflict={conflictIds.has(seat.id)}
+                                            isDisabled={isDisabled}
+                                            onToggle={onToggleSeat}
+                                            onPreview={onPreviewSeat}
+                                        />
+                                    )
+                                })}
+                                <RowLabel label={row.label} />
+                            </div>
+                        )
+                    })}
+                </div>
+
+                <ScreenIndicator label={getScreenFormat(screen.format).label} />
             </div>
-
-            <ScreenIndicator label={getScreenFormat(screen.format).label} />
         </div>
     )
 }
