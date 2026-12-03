@@ -1,0 +1,23 @@
+/** App-wide settings. Change the name, nav or business rules here. */
+export const SITE = {
+    name: 'Reelseat',
+    description: 'Book cinema seats and see the view from your seat before you buy.',
+    /**
+     * All theatres are in India, so show times are displayed in IST for everyone,
+     * regardless of the viewer's device timezone (like a printed ticket).
+     */
+    timeZone: 'Asia/Kolkata',
+    /** IST has no daylight saving, so a fixed offset is safe. */
+    timeZoneOffset: '+05:30',
+    locale: 'en-IN',
+    currency: 'INR',
+} as const
+
+export const NAV_LINKS = [
+    { href: '/', label: 'Theatres' },
+    { href: '/bookings', label: 'My bookings' },
+    { href: '/admin', label: 'Admin' },
+] as const
+
+/** How often the seat map refreshes so users see seats others just took. */
+export const SEAT_MAP_REFRESH_MS = 5_000

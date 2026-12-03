@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+/* `dark:` utilities follow the data-theme attribute set by ThemeProvider, not the OS. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Design tokens. Change colours here only; components use the Tailwind names below
+ * (bg-surface, text-content-muted, border-border, bg-accent ...).
+ */
+:root {
+    --background: #f6f6f7;
+    --surface: #ffffff;
+    --surface-muted: #f0f0f2;
+    --surface-raised: #ffffff;
+    --border: #e4e4e8;
+    --border-strong: #cfcfd6;
+
+    --content: #111114;
+    --content-muted: #5c5c66;
+    --content-subtle: #8b8b96;
+
+    --accent: #e5484d;
+    --accent-hover: #d13a3f;
+    --accent-soft: #fdecec;
+    --accent-foreground: #ffffff;
+
+    --success: #16a34a;
+    --success-soft: #e8f7ee;
+    --warning: #c27c0e;
+    --warning-soft: #fdf4e3;
+    --danger: #dc2626;
+    --danger-soft: #fdeaea;
+
+    --seat-available: #ffffff;
+    --seat-available-border: #b9b9c3;
+    --seat-sold: #e2e2e7;
+    --seat-held: #f3e3c6;
+    --seat-best-zone: #d99a29;
+
+    --overlay: rgb(10 10 12 / 0.45);
+    --shadow-color: rgb(17 17 20 / 0.08);
+}
+
+[data-theme='dark'] {
+    --background: #0b0b0d;
+    --surface: #141417;
+    --surface-muted: #1c1c21;
+    --surface-raised: #1f1f25;
+    --border: #2a2a31;
+    --border-strong: #3a3a44;
+
+    --content: #f2f2f4;
+    --content-muted: #a3a3ad;
+    --content-subtle: #6f6f7a;
+
+    --accent: #f2555a;
+    --accent-hover: #ff6a6f;
+    --accent-soft: #3a1618;
+    --accent-foreground: #ffffff;
+
+    --success: #3ccf72;
+    --success-soft: #11291b;
+    --warning: #f0b44c;
+    --warning-soft: #2d2410;
+    --danger: #f26363;
+    --danger-soft: #331517;
+
+    --seat-available: #17171b;
+    --seat-available-border: #4a4a55;
+    --seat-sold: #26262d;
+    --seat-held: #3b3220;
+    --seat-best-zone: #e3a73c;
+
+    --overlay: rgb(0 0 0 / 0.65);
+    --shadow-color: rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
+
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-raised: var(--surface-raised);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+
+    --color-content: var(--content);
+    --color-content-muted: var(--content-muted);
+    --color-content-subtle: var(--content-subtle);
+
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+
+    --color-seat-available: var(--seat-available);
+    --color-seat-available-border: var(--seat-available-border);
+    --color-seat-sold: var(--seat-sold);
+    --color-seat-held: var(--seat-held);
+    --color-seat-best-zone: var(--seat-best-zone);
+
+    --color-overlay: var(--overlay);
+
+    --shadow-card: 0 1px 2px var(--shadow-color), 0 8px 24px -12px var(--shadow-color);
+    --shadow-pop: 0 12px 40px -8px var(--shadow-color);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    html[data-theme='dark'] {
+        color-scheme: dark;
+    }
+
+    body {
+        @apply bg-background font-sans text-content antialiased;
+    }
+
+    ::selection {
+        @apply bg-accent text-accent-foreground;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+}
+
+/* Diagonal stripes used for seats that someone else is holding. */
+@utility bg-stripes {
+    background-image: repeating-linear-gradient(
+        135deg,
+        transparent 0 3px,
+        color-mix(in oklab, var(--content-subtle) 35%, transparent) 3px 5px
+    );
+}
