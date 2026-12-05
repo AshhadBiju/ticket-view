@@ -1,5 +1,3 @@
-'use client'
-
 import { TicketIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { FormikTextField } from '@/components/ui/form/FormikFields'

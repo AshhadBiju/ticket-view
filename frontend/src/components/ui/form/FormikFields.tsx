@@ -1,5 +1,3 @@
-'use client'
-
 import { SelectField, type SelectFieldProps } from '@/components/ui/form/SelectField'
 import { TextField, type TextFieldProps } from '@/components/ui/form/TextField'
 import { useField } from 'formik'

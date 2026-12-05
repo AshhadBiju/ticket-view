@@ -1,5 +1,3 @@
-'use client'
-
 import { CubeIcon, ExpandIcon, EyeIcon } from '@/components/icons'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { IconButton } from '@/components/ui/IconButton'
@@ -12,18 +10,10 @@ import type { ViewingMetrics } from '@/features/seat-view/lib/viewing-metrics'
 import { formatCurrency } from '@/lib/format'
 import type { SeatStatus } from '@/types/show'
 import type { Seat, Theatre } from '@/types/theatre'
-import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
-// three.js needs the browser (WebGL), so the canvas is never rendered on the server.
-// It is also a large bundle, so it loads only when this panel appears.
-const SeatViewCanvas = dynamic(
-    () => import('@/features/seat-view/scene/SeatViewCanvas'),
-    {
-        ssr: false,
-        loading: () => <CanvasMessage>{<Spinner className="size-5" />}</CanvasMessage>,
-    }
-)
+// three.js is a large bundle, so the 3D canvas is downloaded only when this panel appears.
+const SeatViewCanvas = lazy(() => import('@/features/seat-view/scene/SeatViewCanvas'))
 
 type ViewMode = 'seat' | 'hall'
 
@@ -89,14 +79,22 @@ export function SeatViewPanel({
                         </CanvasMessage>
                     }
                 >
-                    <SeatViewCanvas
-                        theatre={theatre}
-                        movieTitle={movieTitle}
-                        seatStatus={seatStatus}
-                        selectedIds={selectedIds}
-                        previewSeat={previewSeat}
-                        mode={mode}
-                    />
+                    <Suspense
+                        fallback={
+                            <CanvasMessage>
+                                <Spinner className="size-5" />
+                            </CanvasMessage>
+                        }
+                    >
+                        <SeatViewCanvas
+                            theatre={theatre}
+                            movieTitle={movieTitle}
+                            seatStatus={seatStatus}
+                            selectedIds={selectedIds}
+                            previewSeat={previewSeat}
+                            mode={mode}
+                        />
+                    </Suspense>
                 </ErrorBoundary>
 
                 {/* Overlays. pointer-events-none so dragging still reaches the canvas. */}

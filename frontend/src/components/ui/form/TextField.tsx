@@ -1,4 +1,5 @@
-import { describedBy, FieldShell, inputClassName } from '@/components/ui/form/FieldShell'
+import { FieldShell } from '@/components/ui/form/FieldShell'
+import { describedBy, inputClassName } from '@/components/ui/form/field-styles'
 import { cn } from '@/lib/cn'
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
 

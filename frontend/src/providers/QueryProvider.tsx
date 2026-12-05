@@ -1,5 +1,3 @@
-'use client'
-
 import { isApiError } from '@/lib/api/api-error'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -23,15 +21,9 @@ function makeQueryClient() {
     })
 }
 
-let browserQueryClient: QueryClient | undefined
-
-/** A new client per server render, one shared client in the browser. */
-function getQueryClient() {
-    if (typeof window === 'undefined') return makeQueryClient()
-    browserQueryClient ??= makeQueryClient()
-    return browserQueryClient
-}
+// Created once, outside React, so the cache survives re-renders.
+const queryClient = makeQueryClient()
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
-    return <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }

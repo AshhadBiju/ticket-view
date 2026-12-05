@@ -5,7 +5,7 @@ import { ScreenFormatBadge } from '@/features/screen/ScreenFormatBadge'
 import { cn } from '@/lib/cn'
 import { formatCurrency, formatShowDateTime } from '@/lib/format'
 import type { Booking } from '@/types/booking'
-import Link from 'next/link'
+import { Link } from 'react-router'
 
 interface BookingListItemProps {
     booking: Booking
@@ -61,7 +61,7 @@ export function BookingListItem({ booking, now, onCancel }: BookingListItemProps
                     </Button>
                 )}
                 <Link
-                    href={`/bookings/${booking.id}`}
+                    to={`/bookings/${booking.id}`}
                     className="inline-flex items-center gap-1 text-sm font-medium text-accent"
                 >
                     View ticket <ArrowRightIcon size={15} />

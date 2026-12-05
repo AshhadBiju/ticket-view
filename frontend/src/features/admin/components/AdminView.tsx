@@ -1,5 +1,3 @@
-'use client'
-
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card } from '@/components/ui/Card'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -82,7 +80,7 @@ export function AdminView() {
     )
 }
 
-export function AdminSkeleton() {
+function AdminSkeleton() {
     return (
         <div className="flex flex-col gap-8">
             <Skeleton className="h-9 w-40" />

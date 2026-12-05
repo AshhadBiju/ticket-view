@@ -6,7 +6,7 @@ import {
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import type { Show } from '@/types/show'
-import Link from 'next/link'
+import { Link } from 'react-router'
 
 const TONE_CLASSES: Record<ShowAvailability, string> = {
     available: 'border-success/40 text-success hover:bg-success-soft',
@@ -63,7 +63,7 @@ export function ShowtimeChip({ show, now }: ShowtimeChipProps) {
 
     return (
         <Link
-            href={`/shows/${show.id}`}
+            to={`/shows/${show.id}`}
             aria-label={`${formatTime(show.startsAt)}, ${label}, ${show.availableSeats} seats left`}
             className={className}
         >

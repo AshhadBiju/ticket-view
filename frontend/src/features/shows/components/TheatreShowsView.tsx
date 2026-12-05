@@ -1,5 +1,3 @@
-'use client'
-
 import { CalendarIcon, MapPinIcon } from '@/components/icons'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -28,7 +26,7 @@ export function TheatreShowsView({ theatreId }: { theatreId: string }) {
     if (error) {
         return (
             <>
-                <BackLink href="/">All theatres</BackLink>
+                <BackLink to="/">All theatres</BackLink>
                 <ErrorState
                     error={error}
                     title="Could not load this theatre"
@@ -51,7 +49,7 @@ export function TheatreShowsView({ theatreId }: { theatreId: string }) {
     return (
         <div className="flex flex-col gap-8">
             <PageHeader
-                eyebrow={<BackLink href="/">All theatres</BackLink>}
+                eyebrow={<BackLink to="/">All theatres</BackLink>}
                 title={theatre.name}
                 description={
                     <span className="flex items-center gap-1.5">
@@ -102,7 +100,7 @@ export function TheatreShowsView({ theatreId }: { theatreId: string }) {
     )
 }
 
-export function TheatreShowsSkeleton() {
+function TheatreShowsSkeleton() {
     return (
         <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-3">

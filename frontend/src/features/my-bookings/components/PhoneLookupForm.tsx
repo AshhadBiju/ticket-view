@@ -1,5 +1,3 @@
-'use client'
-
 import { SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { FormikTextField } from '@/components/ui/form/FormikFields'

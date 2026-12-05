@@ -1,14 +1,12 @@
-'use client'
-
 import { CloseIcon, LogoIcon, MenuIcon } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
-import { NavLinks, StaticNavLinks } from '@/components/layout/NavLinks'
+import { NavLinks } from '@/components/layout/NavLinks'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { IconButton } from '@/components/ui/IconButton'
 import { SITE } from '@/config/site'
 import { AnimatePresence, motion } from 'motion/react'
-import Link from 'next/link'
-import { Suspense, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router'
 
 export function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -18,7 +16,7 @@ export function Navbar() {
         <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
             <Container className="flex h-16 items-center justify-between gap-4">
                 <Link
-                    href="/"
+                    to="/"
                     onClick={closeMenu}
                     className="flex items-center gap-2 font-semibold tracking-tight text-content"
                 >
@@ -29,9 +27,7 @@ export function Navbar() {
                 </Link>
 
                 <div className="hidden items-center gap-3 md:flex">
-                    <Suspense fallback={<StaticNavLinks />}>
-                        <NavLinks />
-                    </Suspense>
+                    <NavLinks />
                     <ThemeToggle />
                 </div>
 
@@ -54,9 +50,7 @@ export function Navbar() {
                         className="overflow-hidden border-t border-border md:hidden"
                     >
                         <Container className="flex flex-col gap-4 py-4">
-                            <Suspense fallback={<StaticNavLinks direction="column" />}>
-                                <NavLinks direction="column" onNavigate={closeMenu} />
-                            </Suspense>
+                            <NavLinks direction="column" onNavigate={closeMenu} />
                             <div className="flex items-center justify-between px-3.5">
                                 <span className="text-sm text-content-muted">Theme</span>
                                 <ThemeToggle />

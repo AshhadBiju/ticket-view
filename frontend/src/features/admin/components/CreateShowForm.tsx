@@ -1,5 +1,3 @@
-'use client'
-
 import { PlusIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { FormikSelectField, FormikTextField } from '@/components/ui/form/FormikFields'
@@ -16,9 +14,9 @@ import {
 } from '@/features/admin/schemas'
 import { isApiError, getErrorMessage } from '@/lib/api/api-error'
 import { formatCurrency, formatShowDateTime } from '@/lib/format'
-import { useToast } from '@/providers/ToastProvider'
 import type { ShowWithTheatre } from '@/types/show'
 import type { TheatreSummary } from '@/types/theatre'
+import { useToast } from '@/providers/toast-context'
 import { Form, Formik, type FormikHelpers } from 'formik'
 
 interface CreateShowFormProps {

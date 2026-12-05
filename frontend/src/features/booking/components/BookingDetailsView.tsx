@@ -1,5 +1,3 @@
-'use client'
-
 import { CheckIcon, TicketIcon } from '@/components/icons'
 import { BackLink } from '@/components/layout/BackLink'
 import { Alert } from '@/components/ui/Alert'
@@ -19,12 +17,13 @@ import { isApiError } from '@/lib/api/api-error'
 import { formatShowDateTime } from '@/lib/format'
 import { formatPhone } from '@/lib/phone'
 import { motion } from 'motion/react'
-import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 /** The ticket: confirmation after booking, and where a booking can be cancelled. */
 export function BookingDetailsView({ bookingId }: { bookingId: string }) {
-    const isJustConfirmed = useSearchParams().get('confirmed') === '1'
+    const [searchParams] = useSearchParams()
+    const isJustConfirmed = searchParams.get('confirmed') === '1'
     const bookingQuery = useBooking(bookingId)
     const now = useNow()
     const [isCancelOpen, setIsCancelOpen] = useState(false)
@@ -37,7 +36,7 @@ export function BookingDetailsView({ bookingId }: { bookingId: string }) {
                     icon={<TicketIcon />}
                     title="Booking not found"
                     description="Check the link, or look up your bookings with your phone number."
-                    action={<ButtonLink href="/bookings">Find my bookings</ButtonLink>}
+                    action={<ButtonLink to="/bookings">Find my bookings</ButtonLink>}
                 />
             )
         }
@@ -54,7 +53,7 @@ export function BookingDetailsView({ bookingId }: { bookingId: string }) {
 
     return (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-            <BackLink href={`/bookings?phone=${booking.phone}`}>My bookings</BackLink>
+            <BackLink to={`/bookings?phone=${booking.phone}`}>My bookings</BackLink>
 
             {isJustConfirmed && !isCancelled && (
                 <motion.div
@@ -141,7 +140,7 @@ export function BookingDetailsView({ bookingId }: { bookingId: string }) {
             />
 
             {isJustConfirmed && (
-                <ButtonLink href="/" variant="outline" className="self-center">
+                <ButtonLink to="/" variant="outline" className="self-center">
                     Book another show
                 </ButtonLink>
             )}
@@ -176,7 +175,7 @@ function CancellationSection({
     )
 }
 
-export function BookingDetailsSkeleton() {
+function BookingDetailsSkeleton() {
     return (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
             <Skeleton className="h-4 w-28" />

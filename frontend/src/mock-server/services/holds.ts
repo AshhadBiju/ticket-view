@@ -1,3 +1,4 @@
+import { createId } from '@/lib/id'
 import { MockApiError, notFound, validationError } from '@/mock-server/errors'
 import { RULES } from '@/mock-server/rules'
 import { findShow, findTheatre, toShowWithTheatre } from '@/mock-server/services/mappers'
@@ -77,7 +78,7 @@ export function createHold(showId: string, rawSeatIds: unknown, now: Date): Hold
     }
 
     const hold: HoldRecord = {
-        id: crypto.randomUUID(),
+        id: createId(),
         showId: show.id,
         seatIds,
         expiresAt: now.getTime() + RULES.holdDurationMs,

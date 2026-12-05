@@ -1,5 +1,3 @@
-'use client'
-
 import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
 import type { SeatStatus } from '@/types/show'

@@ -1,8 +1,5 @@
-'use client'
-
 import { CloseIcon } from '@/components/icons'
 import { IconButton } from '@/components/ui/IconButton'
-import { useIsClient } from '@/hooks/useIsClient'
 import { cn } from '@/lib/cn'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from 'react'
@@ -45,7 +42,6 @@ export function Modal({
     size = 'md',
     isDismissible = true,
 }: ModalProps) {
-    const isClient = useIsClient()
     const panelRef = useRef<HTMLDivElement>(null)
     const titleId = useId()
     const descriptionId = useId()
@@ -97,8 +93,6 @@ export function Modal({
             previouslyFocused?.focus()
         }
     }, [isOpen])
-
-    if (!isClient) return null
 
     return createPortal(
         <AnimatePresence>

@@ -1,4 +1,5 @@
 import { formatTime } from '@/lib/format'
+import { createId } from '@/lib/id'
 import { MockApiError, validationError } from '@/mock-server/errors'
 import { RULES } from '@/mock-server/rules'
 import { findTheatre, toShowWithTheatre } from '@/mock-server/services/mappers'
@@ -82,7 +83,7 @@ export function createShow(body: Partial<CreateShowRequest>, now: Date): ShowWit
     }
 
     const show: ShowRecord = {
-        id: crypto.randomUUID(),
+        id: createId(),
         theatreId: theatre.id,
         movie: {
             title: movieTitle,

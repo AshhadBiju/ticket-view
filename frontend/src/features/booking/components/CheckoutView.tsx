@@ -1,5 +1,3 @@
-'use client'
-
 import { ClockIcon, TicketIcon } from '@/components/icons'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -19,11 +17,12 @@ import { ShowSummary } from '@/features/booking/components/ShowSummary'
 import type { CustomerDetails } from '@/features/booking/schemas'
 import { useNow } from '@/hooks/useNow'
 import { getErrorMessage, isApiError } from '@/lib/api/api-error'
+import { createId } from '@/lib/id'
 import { normalizePhone } from '@/lib/phone'
-import { useToast } from '@/providers/ToastProvider'
+import { useToast } from '@/providers/toast-context'
 import type { FormikHelpers } from 'formik'
-import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 
 /**
  * Checkout: seats are held for 5 minutes while the user enters name and phone.
@@ -31,7 +30,7 @@ import { useRef, useState } from 'react'
  * server-side validation errors and double submits (idempotency key).
  */
 export function CheckoutView({ holdId }: { holdId: string }) {
-    const router = useRouter()
+    const navigate = useNavigate()
     const toast = useToast()
     const now = useNow(1_000)
 
@@ -55,7 +54,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
                     icon={<TicketIcon />}
                     title="This checkout is no longer available"
                     description="The seats were released or already booked. Please pick your seats again."
-                    action={<ButtonLink href="/">Browse theatres</ButtonLink>}
+                    action={<ButtonLink to="/">Browse theatres</ButtonLink>}
                 />
             )
         }
@@ -75,7 +74,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
         releaseHold.mutate(hold.id, {
             onSettled: () => {
                 clearActiveHoldId(hold.show.id)
-                router.push(showPath)
+                navigate(showPath)
             },
         })
     }
@@ -84,7 +83,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
         values: CustomerDetails,
         { setErrors }: FormikHelpers<CustomerDetails>
     ) => {
-        idempotencyKey.current ??= crypto.randomUUID()
+        idempotencyKey.current ??= createId()
         try {
             const booking = await createBooking.mutateAsync({
                 idempotencyKey: idempotencyKey.current,
@@ -95,7 +94,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
                 },
             })
             clearActiveHoldId(hold.show.id)
-            router.replace(`/bookings/${booking.id}?confirmed=1`)
+            navigate(`/bookings/${booking.id}?confirmed=1`, { replace: true })
         } catch (error) {
             if (!isApiError(error)) {
                 toast.error({
@@ -109,7 +108,10 @@ export function CheckoutView({ holdId }: { holdId: string }) {
             } else if (error.code === 'HOLD_EXPIRED' || error.code === 'NOT_FOUND') {
                 setExpiredByServer(true)
             } else {
-                toast.error({ title: 'Booking failed', description: error.message })
+                toast.error({
+                    title: 'Booking failed',
+                    description: error.message,
+                })
             }
         }
     }
@@ -117,7 +119,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
     return (
         <div className="flex flex-col gap-6">
             <PageHeader
-                eyebrow={<BackLink href={showPath}>Seat selection</BackLink>}
+                eyebrow={<BackLink to={showPath}>Seat selection</BackLink>}
                 title="Checkout"
                 description="Check your seats and add your details to confirm."
             />
@@ -163,7 +165,7 @@ function HoldExpired({ showPath }: { showPath?: string }) {
             title="Your seat hold has expired"
             description="Seats are held for 5 minutes. They have been released so others can book them. Please select your seats again."
             action={
-                <ButtonLink href={showPath ?? '/'}>
+                <ButtonLink to={showPath ?? '/'}>
                     {showPath ? 'Pick seats again' : 'Browse theatres'}
                 </ButtonLink>
             }
@@ -171,7 +173,7 @@ function HoldExpired({ showPath }: { showPath?: string }) {
     )
 }
 
-export function CheckoutSkeleton() {
+function CheckoutSkeleton() {
     return (
         <div className="flex flex-col gap-6">
             <Skeleton className="h-9 w-48" />

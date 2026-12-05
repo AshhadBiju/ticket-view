@@ -2,14 +2,14 @@ import { ArrowRightIcon, MapPinIcon, SeatIcon } from '@/components/icons'
 import { ScreenFormatBadge } from '@/features/screen/ScreenFormatBadge'
 import { getScreenFormat } from '@/features/screen/screen-formats'
 import type { TheatreSummary } from '@/types/theatre'
-import Link from 'next/link'
+import { Link } from 'react-router'
 
 export function TheatreCard({ theatre }: { theatre: TheatreSummary }) {
     const format = getScreenFormat(theatre.screen.format)
 
     return (
         <Link
-            href={`/theatres/${theatre.id}`}
+            to={`/theatres/${theatre.id}`}
             className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong"
         >
             <div className="flex items-start justify-between gap-3">

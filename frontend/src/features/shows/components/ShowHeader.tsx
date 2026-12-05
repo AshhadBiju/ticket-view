@@ -14,7 +14,7 @@ interface ShowHeaderProps {
 export function ShowHeader({ show, theatre }: ShowHeaderProps) {
     return (
         <header className="flex flex-col gap-3">
-            <BackLink href={`/theatres/${theatre.id}`}>{theatre.name}</BackLink>
+            <BackLink to={`/theatres/${theatre.id}`}>{theatre.name}</BackLink>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <h1 className="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
                     {show.movie.title}

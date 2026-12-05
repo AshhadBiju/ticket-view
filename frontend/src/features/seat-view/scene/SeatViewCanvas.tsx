@@ -1,5 +1,3 @@
-'use client'
-
 import { buildHallModel } from '@/features/seat-view/lib/hall-geometry'
 import { CameraRig } from '@/features/seat-view/scene/CameraRig'
 import { CinemaScreen } from '@/features/seat-view/scene/CinemaScreen'

@@ -1,5 +1,3 @@
-'use client'
-
 import { Alert } from '@/components/ui/Alert'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -17,11 +15,11 @@ import { findBestSeat, getAllSeatMetrics } from '@/features/seat-view/lib/seat-s
 import { ShowHeader } from '@/features/shows/components/ShowHeader'
 import { useNow } from '@/hooks/useNow'
 import { getErrorMessage, isApiError } from '@/lib/api/api-error'
-import { useToast } from '@/providers/ToastProvider'
 import type { SeatStatus } from '@/types/show'
 import type { Seat } from '@/types/theatre'
-import { useRouter } from 'next/navigation'
+import { useToast } from '@/providers/toast-context'
 import { useCallback, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 
 const NO_STATUS: Record<string, SeatStatus> = {}
 const CONFLICT_FLASH_MS = 2_000
@@ -31,7 +29,7 @@ const CONFLICT_FLASH_MS = 2_000
  * Data refreshes every few seconds (see useSeatMap) so seats taken by others appear.
  */
 export function SeatSelectionView({ showId }: { showId: string }) {
-    const router = useRouter()
+    const navigate = useNavigate()
     const toast = useToast()
     const now = useNow(10_000)
 
@@ -126,7 +124,7 @@ export function SeatSelectionView({ showId }: { showId: string }) {
             onSuccess: (hold) => {
                 setActiveHoldId(showId, hold.id)
                 selection.clear()
-                router.push(`/checkout/${hold.id}`)
+                navigate(`/checkout/${hold.id}`)
             },
             onError: (error) => {
                 if (isApiError(error) && error.code === 'SEATS_UNAVAILABLE') {
@@ -159,7 +157,7 @@ export function SeatSelectionView({ showId }: { showId: string }) {
                     title="This show has already started"
                     action={
                         <ButtonLink
-                            href={`/theatres/${currentTheatre.id}`}
+                            to={`/theatres/${currentTheatre.id}`}
                             size="sm"
                             variant="outline"
                         >
@@ -176,7 +174,7 @@ export function SeatSelectionView({ showId }: { showId: string }) {
                     title="This show is sold out"
                     action={
                         <ButtonLink
-                            href={`/theatres/${currentTheatre.id}`}
+                            to={`/theatres/${currentTheatre.id}`}
                             size="sm"
                             variant="outline"
                         >
@@ -244,7 +242,7 @@ export function SeatSelectionView({ showId }: { showId: string }) {
     )
 }
 
-export function SeatSelectionSkeleton() {
+function SeatSelectionSkeleton() {
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">

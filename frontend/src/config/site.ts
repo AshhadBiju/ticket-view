@@ -1,6 +1,6 @@
 /** App-wide settings. Change the name, nav or business rules here. */
 export const SITE = {
-    name: 'Reelseat',
+    name: 'TicketView',
     description: 'Book cinema seats and see the view from your seat before you buy.',
     /**
      * All theatres are in India, so show times are displayed in IST for everyone,

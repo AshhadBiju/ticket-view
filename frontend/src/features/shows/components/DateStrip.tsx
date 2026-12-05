@@ -1,5 +1,3 @@
-'use client'
-
 import { cn } from '@/lib/cn'
 import { describeDateKey } from '@/lib/format'
 import { motion } from 'motion/react'

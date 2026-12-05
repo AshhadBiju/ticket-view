@@ -1,5 +1,3 @@
-'use client'
-
 import { SeatButton } from '@/features/seat-map/components/SeatButton'
 import { getScreenFormat } from '@/features/screen/screen-formats'
 import { formatCurrency } from '@/lib/format'

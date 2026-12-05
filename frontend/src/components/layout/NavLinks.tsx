@@ -1,10 +1,7 @@
-'use client'
-
 import { NAV_LINKS } from '@/config/site'
 import { cn } from '@/lib/cn'
 import { motion } from 'motion/react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { Link, useLocation } from 'react-router'
 
 interface NavLinksProps {
     /** 'row' for the desktop bar, 'column' for the mobile menu. */
@@ -12,33 +9,16 @@ interface NavLinksProps {
     onNavigate?: () => void
 }
 
-function isActiveLink(pathname: string | null, href: string): boolean {
-    if (!pathname) return false
+function isActiveLink(pathname: string, href: string): boolean {
+    // Theatre pages are part of the "Theatres" section.
     if (href === '/') return pathname === '/' || pathname.startsWith('/theatres')
     return pathname.startsWith(href)
 }
 
-/**
- * Reads the URL to highlight the current page. Under Cache Components this can
- * suspend, so the Navbar wraps it in <Suspense> with <StaticNavLinks> as fallback.
- */
+/** Main navigation. The active link gets a pill that slides between items. */
 export function NavLinks({ direction = 'row', onNavigate }: NavLinksProps) {
-    const pathname = usePathname()
-    return (
-        <NavLinkList pathname={pathname} direction={direction} onNavigate={onNavigate} />
-    )
-}
+    const { pathname } = useLocation()
 
-/** Same links without an active state. Used while the URL is not known yet. */
-export function StaticNavLinks({ direction = 'row' }: NavLinksProps) {
-    return <NavLinkList pathname={null} direction={direction} />
-}
-
-function NavLinkList({
-    pathname,
-    direction,
-    onNavigate,
-}: NavLinksProps & { pathname: string | null }) {
     return (
         <nav
             aria-label="Main"
@@ -52,7 +32,7 @@ function NavLinkList({
                 return (
                     <Link
                         key={link.href}
-                        href={link.href}
+                        to={link.href}
                         onClick={onNavigate}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(

@@ -1,9 +1,7 @@
-'use client'
-
 import { MonitorIcon, MoonIcon, SunIcon } from '@/components/icons'
 import { SegmentedControl, type SegmentOption } from '@/components/ui/SegmentedControl'
 import type { ThemePreference } from '@/lib/theme'
-import { useTheme } from '@/providers/ThemeProvider'
+import { useTheme } from '@/providers/theme-context'
 
 const THEME_OPTIONS: SegmentOption<ThemePreference>[] = [
     { value: 'light', label: 'Light theme', icon: <SunIcon size={15} /> },

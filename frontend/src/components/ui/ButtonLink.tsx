@@ -2,11 +2,11 @@ import {
     buttonClassName,
     type ButtonSize,
     type ButtonVariant,
-} from '@/components/ui/Button'
-import Link, { type LinkProps } from 'next/link'
+} from '@/components/ui/button-styles'
 import type { ReactNode } from 'react'
+import { Link, type LinkProps } from 'react-router'
 
-interface ButtonLinkProps extends LinkProps {
+interface ButtonLinkProps extends Omit<LinkProps, 'className' | 'children'> {
     variant?: ButtonVariant
     size?: ButtonSize
     fullWidth?: boolean

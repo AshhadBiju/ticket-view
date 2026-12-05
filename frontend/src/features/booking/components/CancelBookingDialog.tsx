@@ -1,12 +1,10 @@
-'use client'
-
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useCancelBooking } from '@/features/booking/api'
 import { formatCurrency, formatShowDateTime, formatTime } from '@/lib/format'
 import { getErrorMessage } from '@/lib/api/api-error'
-import { useToast } from '@/providers/ToastProvider'
 import type { Booking } from '@/types/booking'
+import { useToast } from '@/providers/toast-context'
 
 interface CancelBookingDialogProps {
     booking: Booking | null

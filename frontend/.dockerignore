@@ -1,9 +1,8 @@
 node_modules
-.next
+dist
 .git
 .env
 .env.*
-!.env.example
 npm-debug.log*
 Dockerfile
 .dockerignore

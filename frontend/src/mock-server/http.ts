@@ -1,7 +1,7 @@
 import { MockApiError } from '@/mock-server/errors'
 import type { ApiErrorBody } from '@/types/api-error'
 
-function errorResponse(error: MockApiError) {
+export function errorResponse(error: MockApiError): Response {
     const body: ApiErrorBody = {
         error: { code: error.code, message: error.message, details: error.details },
     }
@@ -11,10 +11,12 @@ function errorResponse(error: MockApiError) {
 /**
  * Runs a route's logic and converts the result into a JSON response.
  * Known errors keep their status code; anything unexpected becomes a 500.
+ * A handler that returns `undefined` produces an empty 204 response.
  */
-export async function respond<T>(handler: () => T | Promise<T>, successStatus = 200) {
+export function respond(handler: () => unknown, successStatus = 200): Response {
     try {
-        const result = await handler()
+        const result = handler()
+        if (result === undefined) return new Response(null, { status: 204 })
         return Response.json(result, { status: successStatus })
     } catch (error) {
         if (error instanceof MockApiError) return errorResponse(error)
@@ -25,10 +27,12 @@ export async function respond<T>(handler: () => T | Promise<T>, successStatus = 
     }
 }
 
-/** Parses the JSON body, rejecting malformed JSON with a clear 400. */
-export async function readJson<T>(request: Request): Promise<Partial<T>> {
+/** Parses the JSON body. Empty bodies become `{}`; malformed JSON is a clear 400. */
+export async function readJson(request: Request): Promise<Record<string, unknown>> {
+    const text = await request.text()
+    if (!text) return {}
     try {
-        return (await request.json()) as Partial<T>
+        return JSON.parse(text) as Record<string, unknown>
     } catch {
         throw new MockApiError(
             400,

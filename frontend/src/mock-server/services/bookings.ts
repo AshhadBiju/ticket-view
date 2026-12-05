@@ -1,5 +1,6 @@
-import { MockApiError, notFound, validationError } from '@/mock-server/errors'
+import { createId } from '@/lib/id'
 import { isValidPhone, normalizePhone } from '@/lib/phone'
+import { MockApiError, notFound, validationError } from '@/mock-server/errors'
 import { assertShowNotStarted, findHold } from '@/mock-server/services/holds'
 import { findShow, findTheatre, toBooking } from '@/mock-server/services/mappers'
 import { calculatePrice, getCancellationPolicy } from '@/mock-server/services/pricing'
@@ -45,7 +46,7 @@ export function createBooking(
     const db = getDb()
 
     if (idempotencyKey) {
-        const existingId = db.idempotencyKeys.get(idempotencyKey)
+        const existingId = db.idempotencyKeys[idempotencyKey]
         const existing = db.bookings.find((booking) => booking.id === existingId)
         if (existing) return toBooking(db, existing, now)
     }
@@ -73,7 +74,7 @@ export function createBooking(
     }
 
     const booking: BookingRecord = {
-        id: crypto.randomUUID(),
+        id: createId(),
         reference: createReference(),
         showId: show.id,
         seatIds: hold.seatIds,
@@ -86,7 +87,7 @@ export function createBooking(
 
     db.bookings.push(booking)
     db.holds = db.holds.filter((item) => item.id !== hold.id)
-    if (idempotencyKey) db.idempotencyKeys.set(idempotencyKey, booking.id)
+    if (idempotencyKey) db.idempotencyKeys[idempotencyKey] = booking.id
 
     return toBooking(db, booking, now)
 }

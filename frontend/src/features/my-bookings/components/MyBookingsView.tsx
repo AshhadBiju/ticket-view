@@ -1,5 +1,3 @@
-'use client'
-
 import { TicketIcon } from '@/components/icons'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ButtonLink } from '@/components/ui/ButtonLink'
@@ -11,19 +9,22 @@ import { CancelBookingDialog } from '@/features/booking/components/CancelBooking
 import { BookingListItem } from '@/features/my-bookings/components/BookingListItem'
 import { PhoneLookupForm } from '@/features/my-bookings/components/PhoneLookupForm'
 import { useNow } from '@/hooks/useNow'
+import { isUsingMockApi } from '@/lib/api/client'
 import { formatPhone, normalizePhone } from '@/lib/phone'
 import type { Booking } from '@/types/booking'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
+
+/** Phone number of the sample booking in the mock data (see mock-server/seed). */
+const DEMO_PHONE = '9876543210'
 
 /**
  * Look up bookings by phone number (no login needed). The phone is kept in the URL
  * (?phone=...) so refreshing or going back keeps the results.
  */
 export function MyBookingsView() {
-    const router = useRouter()
-    const pathname = usePathname()
-    const phoneParam = useSearchParams().get('phone')
+    const [searchParams, setSearchParams] = useSearchParams()
+    const phoneParam = searchParams.get('phone')
     const phone = phoneParam ? normalizePhone(phoneParam) : null
 
     const bookingsQuery = useBookingsByPhone(phone)
@@ -31,7 +32,10 @@ export function MyBookingsView() {
     const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null)
 
     const search = (value: string) => {
-        router.replace(`${pathname}?phone=${normalizePhone(value)}`, { scroll: false })
+        setSearchParams(
+            { phone: normalizePhone(value) },
+            { replace: true, preventScrollReset: true }
+        )
     }
 
     const bookings = bookingsQuery.data ?? []
@@ -56,16 +60,18 @@ export function MyBookingsView() {
                     isSearching={bookingsQuery.isFetching}
                     onSearch={search}
                 />
-                <p className="text-xs text-content-subtle">
-                    Demo: try{' '}
-                    <button
-                        type="button"
-                        onClick={() => search('9876543210')}
-                        className="text-content-muted underline underline-offset-2 hover:text-content"
-                    >
-                        98765 43210
-                    </button>
-                </p>
+                {isUsingMockApi && (
+                    <p className="text-xs text-content-subtle">
+                        Demo: try{' '}
+                        <button
+                            type="button"
+                            onClick={() => search(DEMO_PHONE)}
+                            className="text-content-muted underline underline-offset-2 hover:text-content"
+                        >
+                            {formatPhone(DEMO_PHONE)}
+                        </button>
+                    </p>
+                )}
             </div>
 
             {phone && bookingsQuery.isPending && (
@@ -87,7 +93,7 @@ export function MyBookingsView() {
                     icon={<TicketIcon />}
                     title="No bookings found"
                     description={`We could not find any bookings for +91 ${formatPhone(phone)}. Check the number and try again.`}
-                    action={<ButtonLink href="/">Book a show</ButtonLink>}
+                    action={<ButtonLink to="/">Book a show</ButtonLink>}
                 />
             )}
 
@@ -150,14 +156,5 @@ function BookingSection({
                 ))
             )}
         </section>
-    )
-}
-
-export function MyBookingsSkeleton() {
-    return (
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-            <Skeleton className="h-9 w-56" />
-            <Skeleton className="h-11 rounded-xl" />
-        </div>
     )
 }

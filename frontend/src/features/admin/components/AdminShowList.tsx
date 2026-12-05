@@ -1,5 +1,3 @@
-'use client'
-
 import { CalendarIcon } from '@/components/icons'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -10,7 +8,7 @@ import { DateStrip } from '@/features/shows/components/DateStrip'
 import { getShowDates } from '@/features/shows/group-shows'
 import { formatDay, formatTime, toDateKey } from '@/lib/format'
 import type { ShowWithTheatre } from '@/types/show'
-import Link from 'next/link'
+import { Link } from 'react-router'
 import { useState } from 'react'
 
 interface AdminShowListProps {
@@ -95,7 +93,7 @@ function AdminShowRow({
     return (
         <li className={isHighlighted ? 'bg-success-soft' : undefined}>
             <Link
-                href={`/shows/${show.id}`}
+                to={`/shows/${show.id}`}
                 className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-muted"
             >
                 <div className="w-20 shrink-0">

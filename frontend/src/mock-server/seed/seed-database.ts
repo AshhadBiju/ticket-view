@@ -137,6 +137,7 @@ export function seedDatabase(now: Date): MockDatabase {
     const boxOffice = createBoxOfficeBookings(theatres, shows, now)
 
     return {
+        seededOn: toDateKey(now),
         theatres,
         shows,
         holds: [],
@@ -144,6 +145,6 @@ export function seedDatabase(now: Date): MockDatabase {
             ...boxOffice,
             ...createDemoCustomerBooking(theatres, shows, boxOffice, now),
         ],
-        idempotencyKeys: new Map(),
+        idempotencyKeys: {},
     }
 }

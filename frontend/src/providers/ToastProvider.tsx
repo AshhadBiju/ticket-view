@@ -1,11 +1,13 @@
-'use client'
-
 import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from '@/components/icons'
 import { cn } from '@/lib/cn'
+import {
+    ToastContext,
+    type ToastContextValue,
+    type ToastInput,
+    type ToastTone,
+} from '@/providers/toast-context'
 import { AnimatePresence, motion } from 'motion/react'
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
-
-export type ToastTone = 'success' | 'error' | 'info'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 interface Toast {
     id: number
@@ -13,21 +15,6 @@ interface Toast {
     title: string
     description?: string
 }
-
-interface ToastInput {
-    title: string
-    description?: string
-    /** Milliseconds before it disappears. */
-    duration?: number
-}
-
-interface ToastContextValue {
-    success: (toast: ToastInput) => void
-    error: (toast: ToastInput) => void
-    info: (toast: ToastInput) => void
-}
-
-const ToastContext = createContext<ToastContextValue | null>(null)
 
 const DEFAULT_DURATION_MS = 4500
 
@@ -128,10 +115,4 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             </div>
         </ToastContext.Provider>
     )
-}
-
-export function useToast(): ToastContextValue {
-    const context = useContext(ToastContext)
-    if (!context) throw new Error('useToast must be used inside <ToastProvider>')
-    return context
 }

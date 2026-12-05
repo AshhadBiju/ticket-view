@@ -1,5 +1,3 @@
-'use client'
-
 import { FilmIcon } from '@/components/icons'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -61,7 +59,7 @@ export function TheatreList() {
     )
 }
 
-export function TheatreListSkeleton() {
+function TheatreListSkeleton() {
     return (
         <div className="flex flex-col gap-6">
             <Skeleton className="h-9 w-72 rounded-full" />

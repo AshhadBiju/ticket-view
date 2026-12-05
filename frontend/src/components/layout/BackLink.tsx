@@ -1,15 +1,15 @@
 import { ChevronLeftIcon } from '@/components/icons'
-import Link from 'next/link'
+import { Link } from 'react-router'
 
 interface BackLinkProps {
-    href: string
+    to: string
     children: React.ReactNode
 }
 
-export function BackLink({ href, children }: BackLinkProps) {
+export function BackLink({ to, children }: BackLinkProps) {
     return (
         <Link
-            href={href}
+            to={to}
             className="inline-flex items-center gap-1 text-sm text-content-muted transition-colors hover:text-content"
         >
             <ChevronLeftIcon size={16} />

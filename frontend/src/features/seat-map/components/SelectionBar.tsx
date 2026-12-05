@@ -1,5 +1,3 @@
-'use client'
-
 import { AlertIcon, ArrowRightIcon, GlassesIcon } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/Button'

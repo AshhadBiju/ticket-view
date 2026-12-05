@@ -1,5 +1,3 @@
-'use client'
-
 import {
     applyTheme,
     resolveTheme,
@@ -7,17 +5,8 @@ import {
     type ResolvedTheme,
     type ThemePreference,
 } from '@/lib/theme'
-import { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
-
-interface ThemeContextValue {
-    /** What the user picked. */
-    preference: ThemePreference
-    /** What is actually shown (system resolved to light or dark). */
-    theme: ResolvedTheme
-    setPreference: (preference: ThemePreference) => void
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null)
+import { ThemeContext } from '@/providers/theme-context'
+import { useEffect, useSyncExternalStore } from 'react'
 
 /*
  * The theme lives outside React (localStorage + the OS setting), so we read it with
@@ -64,17 +53,8 @@ function setPreference(preference: ThemePreference) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    // Server snapshots match the defaults the <html> tag is rendered with.
-    const preference = useSyncExternalStore(
-        subscribe,
-        readPreference,
-        () => 'system' as const
-    )
-    const theme = useSyncExternalStore(
-        subscribe,
-        readResolvedTheme,
-        () => 'light' as const
-    )
+    const preference = useSyncExternalStore(subscribe, readPreference)
+    const theme = useSyncExternalStore(subscribe, readResolvedTheme)
 
     // Keep the <html data-theme> attribute in sync (also restores it after
     // React Strict Mode remounts in development).
@@ -87,10 +67,4 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             {children}
         </ThemeContext.Provider>
     )
-}
-
-export function useTheme(): ThemeContextValue {
-    const context = useContext(ThemeContext)
-    if (!context) throw new Error('useTheme must be used inside <ThemeProvider>')
-    return context
 }
