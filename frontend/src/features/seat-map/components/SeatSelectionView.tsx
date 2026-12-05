@@ -17,9 +17,9 @@ import { useNow } from '@/hooks/useNow'
 import { getErrorMessage, isApiError } from '@/lib/api/api-error'
 import type { SeatStatus } from '@/types/show'
 import type { Seat } from '@/types/theatre'
-import { useToast } from '@/providers/toast-context'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { toast } from 'sonner'
 
 const NO_STATUS: Record<string, SeatStatus> = {}
 const CONFLICT_FLASH_MS = 2_000
@@ -30,7 +30,6 @@ const CONFLICT_FLASH_MS = 2_000
  */
 export function SeatSelectionView({ showId }: { showId: string }) {
     const navigate = useNavigate()
-    const toast = useToast()
     const now = useNow(10_000)
 
     const seatMapQuery = useSeatMap(showId)
@@ -65,13 +64,12 @@ export function SeatSelectionView({ showId }: { showId: string }) {
         (seat: Seat) => {
             setPickedPreviewId(seat.id)
             if (toggle(seat.id) === 'limit-reached') {
-                toast.info({
-                    title: `You can book up to ${maxSeats} seats at a time`,
+                toast.info(`You can book up to ${maxSeats} seats at a time`, {
                     description: 'Remove a seat to pick a different one.',
                 })
             }
         },
-        [toggle, toast, maxSeats]
+        [toggle, maxSeats]
     )
 
     if (seatMapQuery.isPending) return <SeatSelectionSkeleton />
@@ -132,13 +130,11 @@ export function SeatSelectionView({ showId }: { showId: string }) {
                     selection.remove(takenIds)
                     setConflictIds(new Set(takenIds))
                     window.setTimeout(() => setConflictIds(new Set()), CONFLICT_FLASH_MS)
-                    toast.error({
-                        title: 'Some seats were just taken',
+                    toast.error('Some seats were just taken', {
                         description: `${error.message} Please pick other seats.`,
                     })
                 } else {
-                    toast.error({
-                        title: 'Could not reserve seats',
+                    toast.error('Could not reserve seats', {
                         description: getErrorMessage(error),
                     })
                 }

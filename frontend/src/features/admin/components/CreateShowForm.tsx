@@ -16,8 +16,8 @@ import { isApiError, getErrorMessage } from '@/lib/api/api-error'
 import { formatCurrency, formatShowDateTime } from '@/lib/format'
 import type { ShowWithTheatre } from '@/types/show'
 import type { TheatreSummary } from '@/types/theatre'
-import { useToast } from '@/providers/toast-context'
 import { Form, Formik, type FormikHelpers } from 'formik'
+import { toast } from 'sonner'
 
 interface CreateShowFormProps {
     theatres: TheatreSummary[]
@@ -28,7 +28,6 @@ interface CreateShowFormProps {
 const GLASSES_FEE_NOTE = `3D shows add ${formatCurrency(GLASSES_FEE_PER_SEAT)} per seat for glasses.`
 
 export function CreateShowForm({ theatres, todayKey, onCreated }: CreateShowFormProps) {
-    const toast = useToast()
     const createShow = useCreateShow()
 
     const initialValues: CreateShowFormValues = {
@@ -48,8 +47,7 @@ export function CreateShowForm({ theatres, todayKey, onCreated }: CreateShowForm
     ) => {
         try {
             const show = await createShow.mutateAsync(toCreateShowRequest(values))
-            toast.success({
-                title: 'Show created',
+            toast.success('Show created', {
                 description: `${show.movie.title} · ${formatShowDateTime(show.startsAt)} at ${show.theatre.name}`,
             })
             // Keep theatre and date so adding several shows is quick.
@@ -65,8 +63,7 @@ export function CreateShowForm({ theatres, todayKey, onCreated }: CreateShowForm
             if (isApiError(error) && error.details?.fields) {
                 setErrors(toFormErrors(error.details.fields))
             }
-            toast.error({
-                title: 'Could not create show',
+            toast.error('Could not create show', {
                 description: getErrorMessage(error),
             })
         }

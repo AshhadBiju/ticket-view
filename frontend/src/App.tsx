@@ -1,6 +1,6 @@
+import { Toaster } from '@/components/ui/Toaster'
 import { QueryProvider } from '@/providers/QueryProvider'
 import { ThemeProvider } from '@/providers/ThemeProvider'
-import { ToastProvider } from '@/providers/ToastProvider'
 import { router } from '@/router'
 import { RouterProvider } from 'react-router/dom'
 
@@ -9,9 +9,8 @@ export function App() {
     return (
         <ThemeProvider>
             <QueryProvider>
-                <ToastProvider>
-                    <RouterProvider router={router} />
-                </ToastProvider>
+                <RouterProvider router={router} />
+                <Toaster />
             </QueryProvider>
         </ThemeProvider>
     )

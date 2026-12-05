@@ -19,10 +19,10 @@ import { useNow } from '@/hooks/useNow'
 import { getErrorMessage, isApiError } from '@/lib/api/api-error'
 import { createId } from '@/lib/id'
 import { normalizePhone } from '@/lib/phone'
-import { useToast } from '@/providers/toast-context'
 import type { FormikHelpers } from 'formik'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { toast } from 'sonner'
 
 /**
  * Checkout: seats are held for 5 minutes while the user enters name and phone.
@@ -31,7 +31,6 @@ import { useNavigate } from 'react-router'
  */
 export function CheckoutView({ holdId }: { holdId: string }) {
     const navigate = useNavigate()
-    const toast = useToast()
     const now = useNow(1_000)
 
     const holdQuery = useHold(holdId)
@@ -97,8 +96,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
             navigate(`/bookings/${booking.id}?confirmed=1`, { replace: true })
         } catch (error) {
             if (!isApiError(error)) {
-                toast.error({
-                    title: 'Booking failed',
+                toast.error('Booking failed', {
                     description: getErrorMessage(error),
                 })
                 return
@@ -108,8 +106,7 @@ export function CheckoutView({ holdId }: { holdId: string }) {
             } else if (error.code === 'HOLD_EXPIRED' || error.code === 'NOT_FOUND') {
                 setExpiredByServer(true)
             } else {
-                toast.error({
-                    title: 'Booking failed',
+                toast.error('Booking failed', {
                     description: error.message,
                 })
             }

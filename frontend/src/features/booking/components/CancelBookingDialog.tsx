@@ -4,7 +4,7 @@ import { useCancelBooking } from '@/features/booking/api'
 import { formatCurrency, formatShowDateTime, formatTime } from '@/lib/format'
 import { getErrorMessage } from '@/lib/api/api-error'
 import type { Booking } from '@/types/booking'
-import { useToast } from '@/providers/toast-context'
+import { toast } from 'sonner'
 
 interface CancelBookingDialogProps {
     booking: Booking | null
@@ -13,7 +13,6 @@ interface CancelBookingDialogProps {
 
 /** Confirms a cancellation and shows exactly how much will be refunded. */
 export function CancelBookingDialog({ booking, onClose }: CancelBookingDialogProps) {
-    const toast = useToast()
     const cancelBooking = useCancelBooking()
 
     const handleConfirm = () => {
@@ -22,15 +21,13 @@ export function CancelBookingDialog({ booking, onClose }: CancelBookingDialogPro
             { bookingId: booking.id, phone: booking.phone },
             {
                 onSuccess: (cancelled) => {
-                    toast.success({
-                        title: 'Booking cancelled',
+                    toast.success('Booking cancelled', {
                         description: `${formatCurrency(cancelled.refund?.amount ?? 0)} will be refunded. Your seats are now free for others.`,
                     })
                     onClose()
                 },
                 onError: (error) => {
-                    toast.error({
-                        title: 'Could not cancel',
+                    toast.error('Could not cancel', {
                         description: getErrorMessage(error),
                     })
                     onClose()

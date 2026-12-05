@@ -57,7 +57,7 @@ Code is grouped **by feature**; `pages/` only holds thin files that read the URL
 ```
 src/
   main.tsx              Entry: fonts, styles, renders <App>
-  App.tsx               Providers (theme, TanStack Query, toasts) + router
+  App.tsx               Providers (theme, TanStack Query) + router + toaster
   router.tsx            Every URL and the page it shows
   layouts/              RootLayout: navbar + current page
   pages/                One file per route; reads params and renders a feature view
@@ -76,7 +76,7 @@ src/
     admin/              Create shows
   hooks/                useNow, usePageTitle, useRouteParam
   lib/                  API client, formatting, phone helpers, theme
-  providers/            Theme, TanStack Query, toasts (+ their useTheme / useToast hooks)
+  providers/            Theme and TanStack Query (+ the useTheme hook)
   types/                API contract shared by the UI and the mock API
   mock-server/          In-browser backend used when no API URL is set (see its README)
 ```
@@ -93,6 +93,8 @@ All query keys live in `lib/api/query-keys.ts`.
   helpers live in `*-styles.ts` files so component files only export components.
 - **Icons:** `import { SeatIcon } from '@/components/icons'`. To use a real icon, replace
   the shapes inside `<IconBase>` in that icon's file.
+- **Toasts:** `import { toast } from 'sonner'`, then `toast.success(title, { description })`.
+  Styling lives in `components/ui/Toaster.tsx`.
 - **Errors:** every request goes through `apiRequest` and throws `ApiError` with a `code`.
   The UI switches on `code`, never on message text.
 - **Imports:** always `@/...` (maps to `src/`), never long `../../` paths.
