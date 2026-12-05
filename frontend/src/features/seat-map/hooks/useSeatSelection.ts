@@ -1,5 +1,5 @@
 import type { SeatStatus } from '@/types/show'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 export type ToggleResult = 'added' | 'removed' | 'limit-reached'
 
@@ -17,31 +17,44 @@ export function useSeatSelection(
 ) {
     const [selectedIds, setSelectedIds] = useState<string[]>([])
 
+    // The newest selection, even before React re-renders. Without it, two quick clicks
+    // would both see the old selection and could get past the seat limit.
+    const latestIds = useRef<string[]>([])
+
+    const update = useCallback((ids: string[]) => {
+        latestIds.current = ids
+        setSelectedIds(ids)
+    }, [])
+
     const validIds = selectedIds.filter((id) => seatStatus[id] === 'AVAILABLE')
     const lostIds = selectedIds.filter((id) => seatStatus[id] !== 'AVAILABLE')
 
     const toggle = useCallback(
         (seatId: string): ToggleResult => {
-            if (selectedIds.includes(seatId)) {
-                setSelectedIds((ids) => ids.filter((id) => id !== seatId))
+            const ids = latestIds.current
+            if (ids.includes(seatId)) {
+                update(ids.filter((id) => id !== seatId))
                 return 'removed'
             }
-            if (validIds.length >= maxSeats) return 'limit-reached'
+
             // Picking a new seat also clears seats that were lost to other users.
-            setSelectedIds((ids) => [
-                ...ids.filter((id) => seatStatus[id] === 'AVAILABLE'),
-                seatId,
-            ])
+            const stillAvailable = ids.filter((id) => seatStatus[id] === 'AVAILABLE')
+            if (stillAvailable.length >= maxSeats) return 'limit-reached'
+
+            update([...stillAvailable, seatId])
             return 'added'
         },
-        [selectedIds, validIds.length, maxSeats, seatStatus]
+        [seatStatus, maxSeats, update]
     )
 
-    const remove = useCallback((seatIds: string[]) => {
-        setSelectedIds((ids) => ids.filter((id) => !seatIds.includes(id)))
-    }, [])
+    const remove = useCallback(
+        (seatIds: string[]) => {
+            update(latestIds.current.filter((id) => !seatIds.includes(id)))
+        },
+        [update]
+    )
 
-    const clear = useCallback(() => setSelectedIds([]), [])
+    const clear = useCallback(() => update([]), [update])
 
     return { validIds, lostIds, toggle, remove, clear }
 }
