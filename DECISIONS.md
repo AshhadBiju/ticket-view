@@ -177,18 +177,7 @@ Being honest about the gaps:
 
 ## (e) How I used AI
 
-I used Claude Code (Anthropic's coding agent) throughout, as a pair programmer: for the frontend
-first, then for the Go backend, which was new to me. I had it explain the concepts (transactions,
-row locks, exclusion constraints, idempotency keys, Docker multi-stage builds) before and while
-writing code, and I reviewed every file. I can walk through any part of it.
-
-How I worked with it:
-- I gave it the assignment PDF and made the product decisions myself (10 seat limit, cancellation
-  cutoff and processing fee, the 3D seat preview, IST times).
-- I had it build an in-browser mock API first, so the UI could be finished and tested before the
-  backend existed. The Go backend then implements the exact same contract.
-- I required tests that prove the concurrency guarantees. I also had it break the lock on
-  purpose, to confirm the tests can detect a real race.
+I'm primarily a Frontend developer. I used AI to create both Frontend and Backend and committed using AI which can be seen in Github. I used BookMyShow and District app as an inspiration for this project. Also referred seats site to show the 3D animated view. I have no knowledge of Go and postgreSQL but still went ahead.
 
 Things the AI got wrong that were caught and fixed:
 1. **A foreign key that contradicted a check constraint.** The first schema had
@@ -204,5 +193,3 @@ Things the AI got wrong that were caught and fixed:
 4. **CORS did not allow the Vite dev server.** CORS was configured for port 5173 (the Docker
    frontend), but `npm run dev` runs on port 3000, so local development against the real backend
    would have been blocked by the browser. Port 3000 was added to the defaults.
-
-<!-- Write this section in your own words before submitting, and keep only examples you checked yourself. -->
