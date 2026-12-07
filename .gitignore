@@ -5,3 +5,8 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 .idea
+
+# Go
+*.exe
+*.test
+*.out

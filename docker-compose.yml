@@ -1,0 +1,73 @@
+# Starts the whole app with one command:   docker compose up --build
+#
+#   App (frontend):  http://localhost:5173
+#   API (backend):   http://localhost:8080/api   (health check: http://localhost:8080/health)
+#
+# Every setting has a working default below. To change one, copy .env.example to .env.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-booking}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-booking}
+      POSTGRES_DB: ${POSTGRES_DB:-booking}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      # Exposed on 5433 (not 5432) so it does not clash with a PostgreSQL already installed
+      # on the host. Only needed for running the tests or inspecting the data.
+      - "${DB_PORT:-5433}:5432"
+    # The backend waits for this to pass before starting.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://${POSTGRES_USER:-booking}:${POSTGRES_PASSWORD:-booking}@db:5432/${POSTGRES_DB:-booking}?sslmode=disable
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the JS bundle at build time. The browser calls this URL directly, so it
+        # must be reachable from the user's machine (localhost), not the docker network name.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api}
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Automated tests for the booking logic, against a real PostgreSQL. Not started by
+  # `docker compose up`; run with:   docker compose --profile test run --rm backend-tests
+  backend-tests:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      target: test
+    environment:
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-booking}:${POSTGRES_PASSWORD:-booking}@db:5432/booking_test?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
