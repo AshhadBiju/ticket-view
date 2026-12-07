@@ -9,13 +9,12 @@ import { CancelBookingDialog } from '@/features/booking/components/CancelBooking
 import { BookingListItem } from '@/features/my-bookings/components/BookingListItem'
 import { PhoneLookupForm } from '@/features/my-bookings/components/PhoneLookupForm'
 import { useNow } from '@/hooks/useNow'
-import { isUsingMockApi } from '@/lib/api/client'
 import { formatPhone, normalizePhone } from '@/lib/phone'
 import type { Booking } from '@/types/booking'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-/** Phone number of the sample booking in the mock data (see mock-server/seed). */
+/** Phone number of the sample booking seeded by the backend (and the mock API). */
 const DEMO_PHONE = '9876543210'
 
 /**
@@ -60,18 +59,16 @@ export function MyBookingsView() {
                     isSearching={bookingsQuery.isFetching}
                     onSearch={search}
                 />
-                {isUsingMockApi && (
-                    <p className="text-xs text-content-subtle">
-                        Demo: try{' '}
-                        <button
-                            type="button"
-                            onClick={() => search(DEMO_PHONE)}
-                            className="text-content-muted underline underline-offset-2 hover:text-content"
-                        >
-                            {formatPhone(DEMO_PHONE)}
-                        </button>
-                    </p>
-                )}
+                <p className="text-xs text-content-subtle">
+                    Demo: try{' '}
+                    <button
+                        type="button"
+                        onClick={() => search(DEMO_PHONE)}
+                        className="text-content-muted underline underline-offset-2 hover:text-content"
+                    >
+                        {formatPhone(DEMO_PHONE)}
+                    </button>
+                </p>
             </div>
 
             {phone && bookingsQuery.isPending && (

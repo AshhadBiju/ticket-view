@@ -11,11 +11,12 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-By default the app uses the **built-in mock API**, which runs in the browser, so it works
-with no backend. To use the real backend, copy `.env.example` to `.env.local` and set:
+The app talks to the Go backend at `http://localhost:8080/api` (start it from the repository
+root with `docker compose up db backend`). To work on the UI without a backend, use the
+**built-in mock API**, which runs in the browser: copy `.env.example` to `.env.local` and set
 
 ```
-VITE_API_BASE_URL=http://localhost:8080/api
+VITE_USE_MOCK_API=true
 ```
 
 | Script              | What it does                               |
@@ -32,7 +33,7 @@ Docker (nginx serving the static build, with SPA fallback):
 ```bash
 docker build -t reelseat-frontend .
 docker run -p 3000:80 reelseat-frontend
-# Real backend: docker build --build-arg VITE_API_BASE_URL=http://localhost:8080/api ...
+# Frontend-only demo: docker build --build-arg VITE_USE_MOCK_API=true ...
 ```
 
 ## Pages
@@ -78,7 +79,7 @@ src/
   lib/                  API client, formatting, phone helpers, theme
   providers/            Theme and TanStack Query (+ the useTheme hook)
   types/                API contract shared by the UI and the mock API
-  mock-server/          In-browser backend used when no API URL is set (see its README)
+  mock-server/          In-browser backend used when VITE_USE_MOCK_API=true (see its README)
 ```
 
 Each feature has an `api.ts` (requests + TanStack Query hooks) and `components/`.

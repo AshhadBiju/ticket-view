@@ -2,16 +2,23 @@ import { ApiError } from '@/lib/api/api-error'
 import type { ApiErrorBody } from '@/types/api-error'
 
 /**
- * Where the API lives. Set VITE_API_BASE_URL (e.g. http://localhost:8080/api) to use
- * the real backend. Without it, requests go to the built-in mock API, which runs in
- * the browser, so the UI works before the backend exists.
+ * Where the API lives: the Go backend, at VITE_API_BASE_URL or http://localhost:8080/api.
+ * Set VITE_USE_MOCK_API=true to use the built-in mock API instead, which runs in the
+ * browser and needs no backend (handy for UI work and demos).
  */
-const REAL_API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || null
+export const isUsingMockApi = import.meta.env.VITE_USE_MOCK_API === 'true'
 
-export const isUsingMockApi = REAL_API_BASE_URL === null
+const DEFAULT_API_BASE_URL = 'http://localhost:8080/api'
 
 /** Must match MOCK_API_BASE_URL in src/mock-server/router.ts. */
-const API_BASE_URL = REAL_API_BASE_URL ?? '/api/mock'
+const MOCK_API_BASE_URL = '/api/mock'
+
+const API_BASE_URL = isUsingMockApi
+    ? MOCK_API_BASE_URL
+    : (import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL).replace(
+          /\/+$/,
+          ''
+      )
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 

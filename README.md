@@ -80,9 +80,9 @@ cd backend && go run ./cmd/server    # API on http://localhost:8080 (defaults ma
 cd frontend && npm install && npm run dev   # http://localhost:3000
 ```
 
-For the frontend to use this backend, create `frontend/.env.local` containing
-`VITE_API_BASE_URL=http://localhost:8080/api`. Without it, the frontend uses a built-in mock API
-that runs in the browser (see `frontend/src/mock-server/README.md`).
+The frontend calls `http://localhost:8080/api` by default. To work on the UI with no backend at
+all, set `VITE_USE_MOCK_API=true` in `frontend/.env.local`: requests then go to a mock API that
+runs in the browser (see `frontend/src/mock-server/README.md`).
 
 ## API
 

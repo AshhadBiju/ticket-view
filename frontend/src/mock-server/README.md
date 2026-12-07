@@ -4,9 +4,8 @@ A small backend that runs **inside the browser**. It follows the same contract
 (`src/types/*`) and business rules the real backend will, so the whole UI can be used
 and demoed before the Go backend exists.
 
-- `lib/api/client.ts` sends requests here when `VITE_API_BASE_URL` is not set. Set it
-  (e.g. `http://localhost:8080/api`) to use the real backend; this folder is then never
-  downloaded.
+- `lib/api/client.ts` sends requests here when `VITE_USE_MOCK_API=true`. Otherwise it
+  calls the real backend and this folder is never downloaded.
 - Requests and responses are real `Request` / `Response` objects with real status codes
   and the `{ "error": { code, message, details } }` error shape.
 - Data is saved to `localStorage`, so it survives a refresh and is shared by all tabs.
