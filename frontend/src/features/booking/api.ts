@@ -1,5 +1,9 @@
 import { apiRequest } from '@/lib/api/client'
-import { queryKeys } from '@/lib/api/query-keys'
+import {
+    invalidateHold,
+    invalidateShowAvailability,
+    queryKeys,
+} from '@/lib/api/query-keys'
 import type { Booking, CreateBookingRequest, Hold } from '@/types/booking'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -39,7 +43,16 @@ export function useHold(holdId: string) {
 }
 
 export function useReleaseHold() {
-    return useMutation({ mutationFn: releaseHold })
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: releaseHold,
+        onSuccess: (_, holdId) => {
+            const hold = queryClient.getQueryData<Hold>(queryKeys.hold(holdId))
+            invalidateHold(queryClient, holdId)
+            if (hold) invalidateShowAvailability(queryClient, hold.show)
+            else queryClient.invalidateQueries({ queryKey: queryKeys.seatMaps() })
+        },
+    })
 }
 
 export function useCreateBooking() {
@@ -52,10 +65,13 @@ export function useCreateBooking() {
             body: CreateBookingRequest
             idempotencyKey: string
         }) => createBooking(body, idempotencyKey),
-        onSuccess: (booking) => {
+        onSuccess: (booking, { body }) => {
+            // The ticket page shows this booking straight away, without a request.
             queryClient.setQueryData(queryKeys.booking(booking.id), booking)
+            invalidateHold(queryClient, body.holdId)
+            invalidateShowAvailability(queryClient, booking.show)
             queryClient.invalidateQueries({
-                queryKey: queryKeys.seatMap(booking.show.id),
+                queryKey: queryKeys.bookingsByPhone(booking.phone),
             })
         },
     })
@@ -86,9 +102,8 @@ export function useCancelBooking() {
             queryClient.invalidateQueries({
                 queryKey: queryKeys.bookingsByPhone(booking.phone),
             })
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.seatMap(booking.show.id),
-            })
+            // The cancelled seats are free again.
+            invalidateShowAvailability(queryClient, booking.show)
         },
     })
 }

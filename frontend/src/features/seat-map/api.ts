@@ -1,9 +1,9 @@
 import { SEAT_MAP_REFRESH_MS } from '@/config/site'
 import { apiRequest } from '@/lib/api/client'
-import { queryKeys } from '@/lib/api/query-keys'
+import { invalidateShowAvailability, queryKeys } from '@/lib/api/query-keys'
 import type { CreateHoldRequest, Hold } from '@/types/booking'
 import type { ShowSeatMap } from '@/types/show'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const fetchSeatMap = (showId: string) =>
     apiRequest<ShowSeatMap>(`/shows/${encodeURIComponent(showId)}/seats`)
@@ -29,7 +29,14 @@ export function useSeatMap(showId: string) {
 }
 
 export function useCreateHold(showId: string) {
+    const queryClient = useQueryClient()
     return useMutation({
         mutationFn: (seatIds: string[]) => createHold(showId, { seatIds }),
+        onSuccess: (hold) => {
+            // The response is the full hold, so the checkout page can render it at once
+            // instead of fetching it again.
+            queryClient.setQueryData(queryKeys.hold(hold.id), hold)
+            invalidateShowAvailability(queryClient, hold.show)
+        },
     })
 }

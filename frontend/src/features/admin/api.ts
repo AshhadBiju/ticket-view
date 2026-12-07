@@ -22,9 +22,7 @@ export function useCreateShow() {
     return useMutation({
         mutationFn: createShow,
         onSuccess: (show) => {
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.adminShows(show.theatreId),
-            })
+            queryClient.invalidateQueries({ queryKey: queryKeys.allAdminShows() })
             queryClient.invalidateQueries({
                 queryKey: queryKeys.theatreShows(show.theatreId),
             })
